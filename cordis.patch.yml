@@ -1,0 +1,10 @@
+# One listener and one settings owner. Leave the old installation on disk so
+# the switch can be made from the local UI without removing the user's grant.
+- id: local-remote-web-control
+  name: '@local/dsh-remote-web-control'
+  disabled: true
+- insert:
+    - id: local-lan-https
+      name: '@local/dsh-lan-https'
+      config:
+        port: 3081

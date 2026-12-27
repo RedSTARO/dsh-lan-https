@@ -1,0 +1,23 @@
+{
+  "name": "@local/dsh-lan-https",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Replace the legacy RemoteDSH HTTP listener with the local HTTPS-only gateway on the same port.",
+  "engines": { "dsh": "^0.3.0-rc.2" },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "build.mjs"],
+  "scripts": { "build": "node build.mjs", "test": "node --test test/*.test.mjs" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web", "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-settings", "@deepseek-ai/dsh-client-locale"]
+    }
+  }
+}

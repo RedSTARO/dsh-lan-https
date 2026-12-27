@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "RemoteDSH LAN HTTPS (same port)",
+    "description": "Replace legacy Remote web control with HTTPS/WSS on the original port. Old clients disconnect; sign in again with the existing full-access password. LAN only. Disabling the bundle may restore the old HTTP listener."
+  }
+}
