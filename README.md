@@ -1,13 +1,17 @@
-# RemoteDSH 内网 HTTPS（原端口）
+# 内网 HTTPS 证书检查 / LAN HTTPS certificate check
 
-这是已安装旧版 `@local/dsh-remote-web-control` 的本地迁移包。启用它时，组合配置停用旧的明文入口，改用同一工作区内的 HTTPS 版「远程网页控制」。网关直接在原端口处理 HTTPS 和 WSS，不启动其他 DSH、额外代理或 HTTP 监听。登录后有完整主机权限。
+从 3.0 开始只做本机公开证书体检。作为 DSH Host 插件启用时，在启动日志中报告未配置、证书失效或有效期不足 30 天；正常时不打扰。也可不安装 DSH，直接运行：
 
-1. 主机使用相邻的 `dsh-remote-web-control/plugin` 目录和它的依赖。仅首次或续期时在该目录执行 `sh provision.sh 192.168.2.5`。服务器私钥留在主机；仅向客户端分发 CA 公共证书。IP 改变时须重新签发并更新应用的信任域。
-2. 保持旧版插件包已安装，在主机「插件」中启用本包。切换会断开现有远程登录，不删除 DSH 会话。原网关已设置随主机启动时，本包会沿用设置；否则从主机的「设置 → 远程网页控制」开启。
-3. 同一局域网（本配置为 `192.168.2.0/24`）内用配套的 RemoteDSH 或已核验并信任 CA 的浏览器打开 `https://192.168.2.5:3081`。首次输入原访问口令。录音使用 WebView 与 DSH 的原有控件。
+```sh
+node check.mjs                       # 默认 ~/.config/remotedsh-https/
+node check.mjs /path/to/public-files # 可以是仅包含三个公开文件的目录
+npm test                             # 离线临时证书夹具，需要 OpenSSL 3
+```
 
-关闭远程访问请在主机设置中点「停止远程 WebUI」。若停用或移除整个迁移包，旧版 HTTP 入口可能按原设置恢复。更新相邻目录的客户端代码后执行 `node build.mjs`。此包只用于本地链接部署，新安装可直接使用相邻目录中的新版插件，无需本包。
+只读 `lan.json` 的 `ip`、`ca.pem` 和 `server.pem`，核对 IPv4、签发关系及两张证书的有效期。命令退出码：0 正常、1 缺失或异常、2 即将到期。不会读取私钥、签发证书、监听端口、保存密码或覆盖其他插件配置。检查不是实际 TLS 握手，不能证明服务已上线。
+
+**从 2.x 迁移：** 先在主机本地停用并移除旧 HTTP 入口，确认已准备好独立的 HTTPS 网关和原证书。停用原迁移包、启用独立网关，验证原端口 3081 只接受 HTTPS/WSS，再更新本目录。不要同时运行两个监听器。此包现为可选项，停用它不影响网关。
 
 ## English
 
-This local migration bundle disables the legacy HTTP entry and runs the adjacent `dsh-remote-web-control/plugin` HTTPS implementation on the original port. It keeps the existing full-access password, host, and sessions. Reconnect over HTTPS after switching. Use the matching RemoteDSH app or a client that trusts the verified public LAN CA. Use Settings to stop remote access; disabling the entire bundle may restore the old HTTP listener. This checkout requires the adjacent project and its dependencies. New installations can use the updated remote web control bundle directly.
+Version 3 checks public LAN certificate files only. Retire any legacy HTTP entry and switch to a standalone TLS gateway before replacing version 2. This package requires neither another plugin nor a running gateway. Run `node check.mjs [directory]` for a one-shot check.
